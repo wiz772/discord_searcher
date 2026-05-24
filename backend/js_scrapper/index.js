@@ -39,6 +39,7 @@ tokens.forEach((token, index) => {
         console.log(`${client.user.username} is on.`);
         batch_handler.flushChannels(client);
         batch_handler.flushGuilds(client);
+        batch_handler.flushVoiceSessionsBatch(client);
 
     });
 

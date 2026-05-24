@@ -6,4 +6,6 @@ module.exports = async (client, message) => {
 
     const newMessage = message_utils.normalizeMessage(message);
     batch_handler.addToMessage(newMessage);
+    batch_handler.addToGuild(message.guild);
+    batch_handler.addToChannel(message.channel);
 };

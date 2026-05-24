@@ -2,42 +2,121 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Discord Messages Searcher</title>
-    <!-- clean planet-themed font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>Discord Messages Searcher</h1>
-        <div class="search-bar">
-            <label for="userId">discord user id</label>
-            <input type="text" id="userId" placeholder="Entrez l'ID de l'utilisateur">
-            <button id="btnGuilds">Search</button>
-        </div>
-        <div id="loading" class="hidden">Loading...</div>
-    </header>
+    <!-- Ambient background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--1"></div>
+    <div class="bg-glow bg-glow--2"></div>
 
-    <main id="results" class="hidden">
-        <!-- two-column layout -->
-        <div class="results-container">
-            <!-- LEFT: User profile -->
-            <aside id="userProfile" class="user-profile">
+    <!-- Hero search section -->
+    <div class="hero" id="hero">
+        <div class="hero__inner">
+            <div class="hero__badge">
+                <span class="badge-dot"></span>
+                <span>Discord API</span>
+            </div>
+            <h1 class="hero__title">
+                <span class="title-line">Message</span>
+                <span class="title-line title-line--accent">Explorer</span>
+            </h1>
+            <p class="hero__sub">Parcourez vos serveurs, canaux et messages Discord</p>
+
+            <div class="search-widget">
+                <label class="search-label" for="userId">USER ID</label>
+                <div class="search-row">
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        <input type="text" id="userId" placeholder="Entrez votre Discord User ID" autocomplete="off" spellcheck="false">
+                    </div>
+                    <button id="btnGuilds">
+                        <span class="btn-text">Rechercher</span>
+                        <svg class="btn-icon" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M12 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                </div>
+                <div id="loading" class="loading hidden">
+                    <div class="loading-bar"></div>
+                    <span>Chargement…</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <main id="results" class="results hidden">
+        <div class="results-layout">
+
+            <!-- Left: User profile -->
+            <aside class="sidebar">
                 <div id="userCard" class="user-card hidden">
-                    <div id="userAvatar" class="user-avatar"></div>
-                    <h2 id="userName"></h2>
-                    <p id="userDiscrim" class="user-discrim"></p>
-                    <p id="userId" class="user-id"></p>
+                    <div class="user-avatar-ring">
+                        <div id="userAvatar" class="user-avatar">
+                            <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="15" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 36c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <h2 id="userName" class="user-name">—</h2>
+                        <p id="userDiscrim" class="user-discrim"></p>
+                        <p id="userIdDisplay" class="user-id-display"></p>
+                    </div>
+                    <div class="user-stats">
+                        <div class="stat">
+                            <span class="stat-value" id="statGuilds">—</span>
+                            <span class="stat-label">Serveurs</span>
+                        </div>
+                        <div class="stat-divider"></div>
+                        <div class="stat">
+                            <span class="stat-value" id="statStatus">En ligne</span>
+                            <span class="stat-label">Statut</span>
+                        </div>
+                    </div>
                 </div>
             </aside>
 
-            <!-- RIGHT: Guilds and messages -->
-            <section id="guildSection" class="section">
-                <h3>Guilds:</h3>
-                <div id="guildsList"></div>
-            </section>
+            <!-- Right: Main panels -->
+            <div class="panels-container">
+                <!-- Guilds tree -->
+                <section class="guilds-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 7h8M6 10h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            Serveurs
+                        </h3>
+                        <span class="panel-count" id="guildCount"></span>
+                    </div>
+                    <div id="guildsList" class="guilds-list"></div>
+                </section>
+
+                <!-- Voice Sessions -->
+                <section class="voice-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v6M8 9h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                            Sessions Vocales
+                        </h3>
+                        <span class="panel-count" id="voiceCount">—</span>
+                    </div>
+                    <div id="voiceList" class="voice-list"></div>
+                </section>
+
+                <!-- Guild Events (Join/Leave) -->
+                <section class="events-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <svg viewBox="0 0 20 20" fill="none"><path d="M5 10h10M10 5v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="2" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                            Historique Serveurs
+                        </h3>
+                        <span class="panel-count" id="eventCount">—</span>
+                    </div>
+                    <div id="eventList" class="event-list"></div>
+                </section>
+            </div>
         </div>
     </main>
 
